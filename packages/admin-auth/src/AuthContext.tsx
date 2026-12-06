@@ -19,32 +19,18 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  const fetchUser = async () => {
-    setLoading(true);
-
-    try {
-      const { data } = await supabaseClient.auth.getUser();
-      setUser(data.user);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [loading, setLoading] = useState(true);
 
   const login = async (email: string, password: string) => {
     setLoading(true);
 
     try {
-      const { data } = await supabaseClient.auth.signInWithPassword({
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
         email,
         password,
       });
+      if (error) throw error;
       setUser(data.user);
-    } catch (err) {
-      console.error(err);
     } finally {
       setLoading(false);
     }
@@ -54,17 +40,41 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setLoading(true);
 
     try {
-      await supabaseClient.auth.signOut();
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) throw error;
       setUser(null);
-    } catch (err) {
-      console.error(err);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchUser();
+    let active = true;
+    let authEventReceived = false;
+    const { data: { subscription } } = supabaseClient.auth.onAuthStateChange(
+      (_event, session) => {
+        authEventReceived = true;
+        if (active) {
+          setUser(session?.user ?? null);
+          setLoading(false);
+        }
+      },
+    );
+    void supabaseClient.auth.getUser().then(({ data, error }) => {
+      if (active && !authEventReceived) {
+        setUser(error ? null : data.user);
+        setLoading(false);
+      }
+    }).catch(() => {
+      if (active && !authEventReceived) {
+        setUser(null);
+        setLoading(false);
+      }
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const value: AuthContextValue = {

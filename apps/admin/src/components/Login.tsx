@@ -20,8 +20,7 @@ function Login() {
     try {
       await login(email, password);
       navigate("/");
-    } catch (err) {
-      console.error(err);
+    } catch {
       setError("아이디 또는 비밀번호가 잘못되었습니다.");
     } finally {
       setIsLoading(false);
@@ -71,7 +70,8 @@ function Login() {
               <input
                 id="username"
                 name="username"
-                type="text"
+                type="email"
+                autoComplete="username"
                 required
                 className="relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
                 placeholder="아이디"
@@ -88,6 +88,7 @@ function Login() {
                 id="password"
                 name="password"
                 type="password"
+                autoComplete="current-password"
                 required
                 className="relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
                 placeholder="비밀번호"

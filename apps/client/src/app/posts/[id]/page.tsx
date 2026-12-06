@@ -16,13 +16,14 @@ interface Props {
 export default function BlogDetailPage({ params }: Props) {
   const { id } = React.use(params);
   const queryClient = useQueryClient();
-  const hasIncrementRef = useRef(false);
+  const incrementedPostId = useRef<string | null>(null);
 
   const fetchPostDetail = async (): Promise<Post> => {
     const { data, error } = await getSupabaseClient()
       .from('posts')
       .select('*')
       .eq('id', id)
+      .eq('status', 'published')
       .single();
 
     if (error) throw error;
@@ -52,11 +53,11 @@ export default function BlogDetailPage({ params }: Props) {
   });
 
   useEffect(() => {
-    if (!post || hasIncrementRef.current) return;
+    if (!post || incrementedPostId.current === id) return;
 
     incrementViewsMutation.mutate(id);
-    hasIncrementRef.current = true;
-  }, [id]);
+    incrementedPostId.current = id;
+  }, [id, post, incrementViewsMutation]);
 
   if (isLoading) {
     return (

@@ -21,7 +21,12 @@ function AdminContent() {
   const { logout, user } = useAuth();
 
   const handleLogout = async () => {
-    await logout();
+    try {
+      await logout();
+      queryClient.clear();
+    } catch {
+      window.alert("로그아웃하지 못했습니다. 다시 시도해 주세요.");
+    }
   };
 
   const renderContent = () => {
