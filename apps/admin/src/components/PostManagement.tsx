@@ -346,7 +346,12 @@ function PostManagement() {
             <tbody className="divide-y divide-gray-100">
               {posts.map((post) => (
                 <tr key={post.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3">{post.title}</td>
+                  <td className="px-4 py-3">
+                    <div>{post.title}</div>
+                    <div className="mt-1 text-xs text-gray-500">
+                      글 ID: {post.id}
+                    </div>
+                  </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">
                       {post.tags &&
