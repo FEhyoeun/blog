@@ -259,7 +259,7 @@ function PostManagement() {
               <MDEditor
                 value={newPost.content}
                 onChange={(value: string | undefined) => {
-                  const cleanValue = value?.replace(/\u001c/g, "") || ""; // 특수 문자 제거
+                  const cleanValue = value?.split(String.fromCharCode(28)).join("") || ""; // 특수 문자 제거
 
                   setNewPost({ ...newPost, content: cleanValue });
                 }}
