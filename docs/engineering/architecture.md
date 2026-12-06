@@ -7,7 +7,7 @@
 - `apps/client`: Next.js App Router로 구현한 공개 블로그.
 - `apps/admin`: React/Vite single-page application으로 구현한 관리자 interface.
 
-두 application은 `@supabase/supabase-js`를 사용해 외부 Supabase project와 직접 통신한다. Repository에는 application이 소유한 backend server, API route layer, ORM, database migration layer가 없다.
+두 application은 `@supabase/supabase-js`를 사용해 외부 Supabase project와 직접 통신한다. Repository에는 application이 소유한 backend server, API route layer, ORM이 없다. 새 Supabase project용 schema와 RLS SQL은 `supabase/migrations/`에서 관리하며 실제 적용 여부는 별도로 확인한다.
 
 ```text
 공개 사용자 ──> Next.js client ────────> Supabase table API / RPC ──> data store
@@ -61,7 +61,7 @@ Admin application은 `apps/admin/src/index.css`, `apps/admin/tailwind.config.js`
 
 ## Backend Architecture
 
-Repository 내부에는 backend runtime이나 일반적인 route/controller/service/repository stack이 없다. Next.js API route, Server Action, 독립 server application, ORM configuration, schema migration file, local database runtime도 존재하지 않는다.
+Repository 내부에는 backend runtime이나 일반적인 route/controller/service/repository stack이 없다. Next.js API route, Server Action, 독립 server application, ORM configuration, local database runtime도 존재하지 않는다. 새 project용 migration과 권한 검증 SQL, 설정 절차는 `docs/engineering/supabase-setup.md`를 따른다.
 
 외부 Supabase project가 이 code에서 사용하는 다음 backend 기능을 제공한다.
 
@@ -98,7 +98,7 @@ Application 수준의 data orchestration과 error handling은 frontend component
   -> 상세 query를 invalidate하고 다시 조회
 ```
 
-상세 select는 `id`를 key로 사용하며, 목록 route가 사용하는 `published` status filter는 추가하지 않는다.
+상세 select는 `id`를 key로 사용하며 `published` status filter를 적용한다. 최종 data 접근 권한은 Supabase RLS가 담당한다.
 
 ### Admin authentication 및 post 관리
 
@@ -125,9 +125,9 @@ Code에는 정적 profile 및 activity data도 있다. 이 값은 `apps/client/s
 
 Authentication은 admin application에만 존재한다. `packages/admin-auth/src/AuthContext.tsx`는 Supabase Auth operation을 감싸고 React context를 통해 현재 user, loading state, login, logout을 제공한다. Application을 시작할 때 `auth.getUser()`를 호출한다. Login은 `auth.signInWithPassword()`, logout은 `auth.signOut()`을 사용한다.
 
-`apps/admin/src/components/ProtectedRoute.tsx`는 이 context를 사용해 authentication되지 않은 user를 `/login`으로 redirect한다. 이는 client-side navigation boundary이며 database authorization boundary가 아니다.
+`apps/admin/src/components/ProtectedRoute.tsx`는 이 context를 사용해 authentication되지 않은 user를 `/login`으로 redirect하고, `is_blog_author` RPC로 지정된 작성자인지 확인한다. 이는 client-side navigation boundary이며 database authorization boundary가 아니다. Context는 Auth 상태 변경을 구독하고 로그인·로그아웃 오류를 caller에 전달한다.
 
-Repository에는 Supabase RLS policy나 다른 server-side authorization definition이 없다. 따라서 이 code만으로 table 조회 및 mutation의 authorization을 확인할 수 없다.
+새 project용 `supabase/migrations/202612060001_initial_blog.sql`은 Published 공개 조회, 단일 작성자 CRUD, 제한된 조회수 RPC를 정의한다. 작성자는 browser가 접근할 수 없는 `private.blog_author`에 SQL Editor로 지정한다. 실제 Supabase 적용과 token 기반 권한은 환경별로 검증한다.
 
 ## Environment 및 Runtime 경계
 
@@ -140,16 +140,16 @@ Root `package.json`은 Turborepo를 사용해 두 application을 실행한다. L
 
 여기에는 이름과 역할만 기록하며 실제 값은 의도적으로 제외한다. URL 또는 key가 없으면 shared factory는 client 생성 과정에서 error를 throw한다.
 
-Client는 `apps/client/package.json`의 Next.js script를 통해 build하고 serve한다. Admin은 `apps/admin/package.json`을 통해 Vite static output으로 build한다. Repository에는 두 output을 함께 또는 별도로 hosting하는 방식을 정의한 deployment manifest가 없다.
+Client는 `apps/client/package.json`의 Next.js script를 통해 build하고 serve한다. Admin은 `apps/admin/package.json`을 통해 Vite static output으로 build한다. 각 app의 `vercel.json`은 별도 Vercel project로 배포하는 설정을 정의하며 실제 배포는 별도 확인한다. 상세 절차는 `docs/engineering/build-and-deployment.md`를 따른다.
 
 ## 현재 Architecture 제약
 
 - Browser application은 Supabase client API 및 table/RPC 이름에 직접 결합되어 있다. UI code와 Supabase 사이에 Repository가 소유한 backend abstraction은 없다.
-- RLS와 policy definition이 없으므로 database security와 authorization은 checked-in implementation의 범위 밖에 있다.
+- RLS와 policy definition은 새 project용 SQL로 관리한다. 외부 project 적용 여부와 실제 authorization은 별도 검증해야 한다.
 - Shared code는 Repository path alias를 통해 결합되어 있다. `packages/admin-auth/src/AuthContext.tsx`는 admin application의 Supabase instance도 import하므로 shared authentication source가 app-specific module에 의존한다.
 - 두 application은 서로 다른 React 및 Tailwind CSS major version을 사용하며, framework build pipeline도 분리되어 있다.
 - Remote query, mutation, error handling logic은 service module로 분리되지 않고 주로 UI component와 같은 위치에 있다.
-- Persistence data contract는 수동으로 관리하는 TypeScript type으로 표현되며, 일치 여부를 확인할 checked-in schema나 generated database type이 없다.
+- Persistence data contract는 수동 TypeScript type과 새 project용 SQL로 관리하며 generated database type은 없다. 기존 외부 project와의 일치 여부는 확인하지 않았다.
 
 ## Known Unknowns
 

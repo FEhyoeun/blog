@@ -9,6 +9,7 @@ export default defineConfig({
     port: 3001,
   },
   resolve: {
+    dedupe: ["react", "react-dom"],
     alias: {
       "@": path.resolve(__dirname, "src"),
       "@shared": path.resolve(__dirname, "../../packages"),

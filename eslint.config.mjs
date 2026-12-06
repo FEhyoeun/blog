@@ -6,9 +6,14 @@ import { defineConfig } from "eslint/config";
 
 
 export default defineConfig([
+  { ignores: ["**/node_modules/**", "**/.next/**", "**/dist/**", "**/.turbo/**"] },
   { files: ["**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"], plugins: { js }, extends: ["js/recommended"] },
   { files: ["**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"], languageOptions: { globals: globals.browser } },
   tseslint.configs.recommended,
+  {
+    files: ["apps/admin/postcss.config.js", "apps/admin/tailwind.config.js"],
+    languageOptions: { globals: globals.node },
+  },
   {
     ...pluginReact.configs.flat.recommended,
     settings: {
