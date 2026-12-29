@@ -50,3 +50,9 @@ next-env.d.ts
 
 # Turborepo
 .turbo/
+
+# Local agent skills and generated previews
+/.agents/skills/
+/skills-lock.json
+/.taste-skill/
+/_workspace/
