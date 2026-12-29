@@ -1,56 +1,49 @@
 export const personalInfo = {
   introduction: [
-    '안녕하세요! 사용자 중심의 웹 애플리케이션을 만드는 것을 좋아하는',
-    '4년차 프론트엔드 개발자 김효은입니다.',
-    '',
-    'React와 TypeScript를 주로 사용하여 개발하며,',
-    '사용자 경험을 개선하고 지속 가능한 코드를 작성하는 것에 관심이 많습니다.',
-    '',
-    '새로운 기술을 학습하고 경험을 공유하는 것을 즐기며,',
-    '이 블로그를 통해 개발 과정에서 얻은 인사이트를 나누고 있습니다.',
+    'React와 TypeScript를 중심으로 제품을 개발해온 프론트엔드 개발자 김효은입니다.',
+    '복잡한 요구사항과 레거시의 맥락을 살피고, 다음 변경에 대응할 수 있는 구조를 만드는 데 관심이 있습니다.',
+    '요구사항이 모호할 때는 관련 직군과 기준을 맞추고, 결정된 내용을 함께 확인할 수 있도록 기록합니다.',
+    '이곳에는 개발하며 마주친 문제와 선택의 이유, 직접 만들고 배우며 바뀐 생각을 남깁니다.',
+  ],
+  skills: [
+    { label: '주로 사용하는 기술', items: 'React · TypeScript · Next.js' },
+    {
+      label: '함께 사용해온 도구',
+      items: 'TanStack Query · React Hook Form · XState · Tailwind CSS',
+    },
+    {
+      label: '그 밖의 개발 경험',
+      items: 'Vue · Nuxt · Redux Toolkit · Jest · Storybook',
+    },
   ],
 };
 
 export const experiences = [
   {
     role: 'Frontend Developer',
-    companyName: 'EverEx',
-    startDate: '2023-12',
-    endDate: 'Now',
+    companyName: 'Everex',
+    startDate: '2023.12',
+    endDate: '2025.11',
     description: [
-      'AI 기반 의료기기 서비스에서 환자 관리, 운동 프로그램 처방, 실시간 모니터링 및 billing 시스템 개발',
-      '25,000줄의 레거시 코드 리팩토링 및 JavaScript에서 TypeScript 마이그레이션',
-      '전역 스토어 의존성 분리 및 episode flow 개선을 통한 코드 품질 향상',
-      'Queue 기반 API 요청 관리로 토큰 만료 시 요청 누락 문제 해결',
-      'dayjs를 활용한 다국가 타임존 지원 및 Jest 기반 테스트 환경 구축',
-      '디자인 시스템 기반 공통 컴포넌트 개발 및 iframe을 통한 크로스 도메인 통신 구현',
-      'Vue3, React18, TypeScript, Redux-toolkit, Tanstack Query 등 모던 기술 스택 활용',
+      'AI 기반 재활 SaaS의 프론트엔드를 개발했습니다. 데이터 구조와 복잡한 화면 흐름을 정리하고, 레거시를 점진적으로 개선했습니다.',
     ],
   },
   {
     role: 'Frontend Developer',
-    companyName: 'FLITTO',
-    startDate: '2022-06',
-    endDate: '2023-08',
+    companyName: 'Flitto',
+    startDate: '2022.06',
+    endDate: '2023.08',
     description: [
-      '언어 데이터 및 번역 서비스 기업에서 메인 페이지 신규 개발 및 유지보수',
-      'OAuth 로그인, 회원가입 시스템 구현 및 쿠키 기반 토큰 인증 개발',
-      'Storybook을 활용한 공통 UI 컴포넌트 개발로 디자인 시스템 구축',
-      'SEO 최적화 (사이트맵, hreflang) 및 GA4 도입을 통한 데이터 기반 분석 환경 구축',
-      '유동형 그리드 시스템 제작으로 팀 내 개발 효율성 향상',
-      'Vue2/3, Vuex, Pinia, Storybook, Webpack, Vite 등 모던 프론트엔드 기술 활용',
+      '언어 데이터·번역 서비스의 웹을 개발했습니다. 기존 서비스와 신규 웹이 공존하는 환경에서 화면과 인증 흐름을 이전하고, 다국어 URL과 SEO 구조를 정비했습니다.',
     ],
   },
   {
     role: 'Frontend Developer',
     companyName: 'Coinvest',
-    startDate: '2021-08',
-    endDate: '2022-05',
+    startDate: '2021.08',
+    endDate: '2022.05',
     description: [
-      '핀테크 스타트업에서 Vue.js 기반 암호화폐 거래소 및 결제 서비스 개발',
-      '실시간 채팅 시스템 구현 (Polling 방식으로 관리자-사용자 간 소통 기능)',
-      '관리자 페이지 구축 및 사용자 경험 개선',
-      'Vue2, Vuex, Webpack, SCSS를 활용한 모던 웹 애플리케이션 개발',
+      '거래·결제 서비스의 프론트엔드를 개발했습니다. 서비스 운영을 위한 관리자 화면과 메시지 기능을 구현했습니다.',
     ],
   },
 ];
@@ -73,6 +66,15 @@ export const education = [
     school: '영남대학교',
     period: '2011.03 - 2015.08',
     status: '학사 졸업',
+  },
+];
+
+export const certifications = [
+  {
+    name: '정보처리기사',
+    issuer: '한국산업인력공단(HRD Korea)',
+    issuedAt: '2026-12',
+    issuedLabel: '2026년 12월',
   },
 ];
 

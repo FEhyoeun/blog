@@ -61,7 +61,7 @@ export default function BlogDetailPage({ params }: Props) {
 
   if (isLoading) {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="page-shell reading-page">
         <div className="animate-pulse">
           <div className="h-8 bg-gray-200 rounded mb-4"></div>
           <div className="h-4 bg-gray-200 rounded mb-8 w-1/3"></div>
@@ -77,7 +77,7 @@ export default function BlogDetailPage({ params }: Props) {
 
   if (error) {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="page-shell reading-page">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-gray-900 mb-4">
             포스트를 불러올 수 없습니다
@@ -96,7 +96,7 @@ export default function BlogDetailPage({ params }: Props) {
   if (!post) return null;
 
   return (
-    <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <article className="page-shell reading-page">
       {/* 뒤로가기 버튼 */}
       <div className="mb-8">
         <Link
@@ -122,7 +122,7 @@ export default function BlogDetailPage({ params }: Props) {
 
       {/* 포스트 헤더 */}
       <header className="mb-8">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">{post.title}</h1>
+        <h1 className="article-title">{post.title}</h1>
 
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center text-gray-600 text-sm">
@@ -134,12 +134,9 @@ export default function BlogDetailPage({ params }: Props) {
           </div>
 
           {post.tags && post.tags.length > 0 && (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-x-3 gap-y-1">
               {post.tags.map(tag => (
-                <span
-                  key={tag}
-                  className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm"
-                >
+                <span key={tag} className="text-sm text-gray-500 break-words">
                   {tag}
                 </span>
               ))}
@@ -158,10 +155,7 @@ export default function BlogDetailPage({ params }: Props) {
       {/* 푸터 */}
       <footer className="mt-12 pt-8 border-t border-gray-200">
         <div className="text-center">
-          <Link
-            href="/posts"
-            className="inline-block bg-gray-900 text-white px-6 py-3 rounded-lg hover:bg-gray-800 transition-colors"
-          >
+          <Link href="/posts" className="text-link">
             포스트 목록으로
           </Link>
         </div>

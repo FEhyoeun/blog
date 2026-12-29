@@ -49,6 +49,8 @@ task에 필요한 Context만 다음 순서로 확인한다.
 3. 영향을 받는 app/package manifest와 framework configuration.
 4. 관련 implementation과 인접한 caller, consumer, shared type, 그리고 존재하는 경우 test.
 
+외부 Agent Skill은 사용자 요청, 이 파일과 승인된 Product·Design·Engineering 범위 안에서 적용한다. 로컬 스킬의 실행 환경, 임시 산출물 위치와 역할 경계는 `docs/engineering/local-agent-skills.md`를 따른다.
+
 `docs/reconnaissance/repository-reconnaissance.md`는 알려진 영역과 Unknown을 찾기 위한 임시 baseline으로만 사용하고, 관련 내용은 다시 검증한다. Conversation context만으로 Source of Truth를 판단하지 않는다. Supabase 관련 작업에서는 client 호출과 shared type을 확인하되, schema, RLS policy, migration, RPC definition은 현재 Repository에 저장되어 있지 않음을 유의한다. 외부 동작은 명시적인 확인이 필요할 수 있다.
 
 ## Agent Orchestration

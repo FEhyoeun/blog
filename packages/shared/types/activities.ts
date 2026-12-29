@@ -1,4 +1,8 @@
-export type ActivitiesCategory = "Project" | "Study" | "Presentation";
+export type ActivitiesCategory =
+  | "Project"
+  | "Study"
+  | "Presentation"
+  | "Community";
 export type ActivitiesStatus =
   | "In Progress"
   | "Completed"
@@ -13,6 +17,7 @@ export type Activities = {
   skills: string[];
   status: ActivitiesStatus;
   role: string;
+  period?: string;
   teamSize?: number;
   highlights?: string[];
   githubURL?: string;

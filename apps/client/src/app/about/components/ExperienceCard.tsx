@@ -14,18 +14,14 @@ export default function ExperienceCard({
   children,
 }: ExperienceCardProps) {
   return (
-    <div className="space-y-6 mb-4">
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <div className="flex justify-between items-start mb-4">
-          <div>
-            <h3 className="text-xl font-semibold text-gray-900">{role}</h3>
-            <p className="text-gray-600">{companyName}</p>
-          </div>
-          <span className="text-sm text-gray-500">
-            {startDate} - {endDate}
-          </span>
-        </div>
-        <div>{children}</div>
+    <div className="record-row">
+      <p className="record-date">
+        {startDate} – {endDate}
+      </p>
+      <div>
+        <h3 className="record-title">{companyName}</h3>
+        <p className="text-sm text-gray-500 mb-3">{role}</p>
+        {children}
       </div>
     </div>
   );

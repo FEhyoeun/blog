@@ -2,6 +2,8 @@
 
 ## Local verification
 
+Repository root의 `.nvmrc`는 Node 22.14.0을 지정한다. `nvm use`로 선택하고 `node --version`을 확인한다. 다른 version manager를 사용해도 같은 버전을 선택한다. 이 파일은 전역 기본 버전을 변경하지 않으며, 자동 전환이 없는 셸에서는 직접 버전을 선택해야 한다. 디자인 스킬의 Node 22 이상 요구도 이 환경으로 충족한다.
+
 Repository root에서 lockfile을 사용해 `npm ci`로 설치한다. 이후 다음 순서로 검증한다.
 
 ```bash
@@ -11,6 +13,10 @@ npm run build
 ```
 
 Root type-check는 Admin만 검사한다. Client의 TypeScript 검사는 Next.js build에 포함된다.
+
+Client의 `next dev`와 `next build`는 같은 `apps/client/.next`를 사용하므로 동시에 실행하지 않는다. Build 전 개발 서버를 종료하고, 검증 후 다시 시작한다. 실행 중 build로 화면 초기화가 멈췄다면 개발 서버를 재시작하고 브라우저를 새로고침한다.
+
+`turbo.json`의 `globalDependencies`에는 root `eslint.config.mjs`와 `.nvmrc`를 포함한다. 공통 lint 설정이나 지정 Node 버전이 바뀌면 기존 task cache를 재사용하지 않는다.
 
 ## React resolution
 

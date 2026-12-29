@@ -2,33 +2,15 @@ import Link from 'next/link';
 
 export default function Header() {
   return (
-    <header className="w-full border-b border-gray-200">
-      <nav className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <Link href="/" className="text-xl font-bold text-gray-900">
-            dev.hyoeun
-          </Link>
-
-          <div className="flex items-center space-x-8">
-            <Link
-              href="/about"
-              className="text-gray-700 hover:text-gray-900 transition-colors"
-            >
-              About
-            </Link>
-            <Link
-              href="/posts"
-              className="text-gray-700 hover:text-gray-900 transition-colors"
-            >
-              Posts
-            </Link>
-            <Link
-              href="/activities"
-              className="text-gray-700 hover:text-gray-900 transition-colors"
-            >
-              Activities
-            </Link>
-          </div>
+    <header className="site-header">
+      <nav aria-label="주 메뉴" className="site-nav">
+        <Link href="/" className="site-name" aria-label="dev.hyoeun 홈">
+          dev.hyoeun
+        </Link>
+        <div className="nav-links">
+          <Link href="/posts">글</Link>
+          <Link href="/about">소개</Link>
+          <Link href="/activities">활동</Link>
         </div>
       </nav>
     </header>
