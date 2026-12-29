@@ -36,11 +36,11 @@
 - `apps/client/src/app/layout.tsx`
 - `apps/client/src/components/QueryProvider.tsx`
 
-Client 전용 동작이 없는 페이지는 기본적으로 server component로 유지된다. `activities`, post 목록, post 상세처럼 상호작용이 있는 route는 `'use client'`를 선언한다. Post route는 remote state에 TanStack Query를 사용하고, local interaction state에는 React state와 effect를 사용한다. 정적 profile 및 activity content는 `apps/client/src/mock/`에 저장한다.
+Client 전용 동작이 없는 페이지는 기본적으로 server component로 유지된다. Post 목록 route는 server component에서 URL query를 읽고 client component인 PostsContent로 전달한다. RecentPosts, PostsContent와 post 상세는 `'use client'`를 선언하고 remote state에 TanStack Query를 사용한다. Activities의 펼치기는 native details/summary를 사용한다. 정적 profile 및 activity content는 `apps/client/src/mock/`에 저장한다.
 
 공개 route는 file-system routing을 사용한다. 주요 route group은 home, about, activities, post 목록, dynamic post 상세 페이지다. 공통 navigation은 `apps/client/src/components/`에 구현되어 있다.
 
-공개 post 목록과 상세 페이지는 `apps/client/src/supabase.ts`에서 browser용 Supabase client를 가져온다. 두 페이지는 `posts` relation을 직접 조회하며, 상세 페이지는 `increment_post_views` RPC도 호출한다. 이 동작 사이에 Next.js Route Handler나 Server Action은 없다.
+Home의 `RecentPosts` component와 공개 post 목록·상세 페이지는 `apps/client/src/supabase.ts`에서 browser용 Supabase client를 가져온다. 이 component와 페이지들은 `posts` relation을 직접 조회하며, 상세 페이지는 `increment_post_views` RPC도 호출한다. 이 동작 사이에 Next.js Route Handler나 Server Action은 없다.
 
 Styling은 Tailwind CSS utility와 `apps/client/src/app/globals.css`의 global stylesheet를 사용한다. Markdown content는 `react-markdown`과 `remark-gfm`으로 rendering한다.
 
@@ -77,7 +77,8 @@ Application 수준의 data orchestration과 error handling은 frontend component
 
 ```text
 사용자가 /posts를 열거나 검색
-  -> apps/client/src/app/posts/page.tsx
+  -> apps/client/src/app/posts/page.tsx가 URL query를 읽음
+  -> apps/client/src/app/posts/components/PostsContent.tsx
   -> apps/client/src/supabase.ts
   -> packages/shared/src/supabaseClient.ts
   -> Supabase가 posts relation을 조회
@@ -85,7 +86,7 @@ Application 수준의 data orchestration과 error handling은 frontend component
   -> 페이지가 post 목록을 rendering
 ```
 
-목록 query는 결과를 `status = published`로 제한하고 생성 시간순으로 정렬하며 range 기반 pagination을 적용한다. 검색은 post 제목과 content에 대한 Supabase filter로 표현하며 local component state에 별도로 저장한다.
+목록 query는 결과를 `status = published`로 제한하고 생성 시간순으로 정렬하며 range 기반 pagination을 적용한다. 단일 검색어 q는 제목·content의 부분 일치 또는 tags의 정확한 주제명 일치로 조회한다. 기존 topic URL의 tags 정확 일치 조건은 별도로 유지하지만 검색 폼에 독립 주제 입력란은 없다. 검색 조건과 페이지는 URL의 q, topic, page로 유지하며 TanStack Query key에 포함한다. PostgREST OR 식에 넣는 검색 패턴과 배열 literal은 각각 인용·이스케이프한다. Home은 별도 RecentPosts component로 최근 공개 글 최대 5개를 조회한다.
 
 ### 공개 post 상세
 
