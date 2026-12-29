@@ -17,7 +17,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: `Hyoeun's Blog`,
-  description: `Hyoeun's Blog`,
+  description:
+    '프론트엔드 개발자 김효은이 개발하며 마주친 문제와 선택의 이유를 기록합니다.',
 };
 
 export default function RootLayout({
@@ -31,8 +32,13 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiasing`}
       >
         <QueryProvider>
+          <a href="#main-content" className="skip-link">
+            본문으로 건너뛰기
+          </a>
           <Header />
-          <main className="min-h-screen">{children}</main>
+          <main id="main-content" tabIndex={-1} className="flex-1 min-w-0">
+            {children}
+          </main>
           <Footer />
         </QueryProvider>
       </body>

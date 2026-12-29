@@ -21,6 +21,8 @@ Build command, React resolution 및 Vercel 배포 설정은 `engineering/build-a
 
 새 Supabase project의 설치 SQL, 단일 작성자 권한과 연결 절차는 `engineering/supabase-setup.md`를 따른다. 외부 project 적용 여부는 별도로 검증한다.
 
+공개 블로그의 페이지 역할, 공개 콘텐츠 경계와 시각적 방향은 [design/public-blog.md](design/public-blog.md)를 참고한다.
+
 외부 Agent Skill의 로컬 설치 범위와 Git 제외 정책은 [engineering/local-agent-skills.md](engineering/local-agent-skills.md)를 참고한다.
 
 Use progressive context rather than reading everything:
