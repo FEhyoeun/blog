@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import PostTags from './PostTags';
 import { Post } from '@shared/shared/types/post';
 import { parseDatetimeToFormat } from '@shared/shared/utils/dateUtils';
 
@@ -8,18 +9,16 @@ export default function PostList({ posts }: { posts: PostPreview[] }) {
   return (
     <ul className="post-list">
       {posts.map(post => (
-        <li key={post.id}>
-          <Link href={`/posts/${post.id}`} className="post-entry">
-            <time dateTime={post.created_at} className="post-date">
-              {parseDatetimeToFormat(post.created_at, 'yyyy.MM.dd')}
-            </time>
-            <div className="min-w-0">
-              <h2 className="post-title">{post.title}</h2>
-              {!!post.tags?.length && (
-                <p className="post-topics">{post.tags.join(' · ')}</p>
-              )}
-            </div>
-          </Link>
+        <li key={post.id} className="post-entry">
+          <time dateTime={post.created_at} className="post-date">
+            {parseDatetimeToFormat(post.created_at, 'yyyy.MM.dd')}
+          </time>
+          <div className="min-w-0">
+            <h2 className="post-title">
+              <Link href={`/posts/${post.id}`}>{post.title}</Link>
+            </h2>
+            <PostTags tags={post.tags} />
+          </div>
         </li>
       ))}
     </ul>

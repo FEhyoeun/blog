@@ -5,6 +5,11 @@ import PostList from '@/components/PostList';
 
 const PAGE_SIZE = 10;
 
+// Quote a single PostgreSQL array element, including punctuation in tag names.
+function tagFilter(tag: string) {
+  return `{"${tag.replace(/[\\"]/g, character => `\\${character}`)}"}`;
+}
+
 export async function getPosts({
   keyword,
   topic,
@@ -30,12 +35,11 @@ export async function getPosts({
       // Quote filter values so punctuation cannot alter the OR expression.
       const escaped = keyword.replace(/[\\%_]/g, character => `\\${character}`);
       const pattern = JSON.stringify(`%${escaped}%`);
-      const tagValue = `{"${keyword.replace(/[\\"]/g, character => `\\${character}`)}"}`;
       query = query.or(
-        `title.ilike.${pattern},content.ilike.${pattern},tags.cs.${JSON.stringify(tagValue)}`
+        `title.ilike.${pattern},content.ilike.${pattern},tags.cs.${JSON.stringify(tagFilter(keyword))}`
       );
     }
-    if (topic) query = query.contains('tags', [topic]);
+    if (topic) query = query.contains('tags', tagFilter(topic));
     return query;
   }
 

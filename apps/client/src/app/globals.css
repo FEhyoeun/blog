@@ -163,6 +163,7 @@ body {
   color: var(--muted);
 }
 .post-entry {
+  position: relative;
   display: grid;
   grid-template-columns: 7.5rem minmax(0, 1fr);
   gap: 1.5rem;
@@ -180,15 +181,41 @@ body {
   letter-spacing: -0.025em;
   line-height: 1.65;
 }
-.post-entry:hover .post-title {
+/* Keep the row clickable without nesting tag links inside the title link. */
+.post-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.post-title a:hover,
+.post-tag:is(:hover, :focus-visible) {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.post-topics {
+.post-title + .post-tags {
   margin-top: 0.45rem;
-  font-size: 0.875rem;
+}
+.post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.post-tags li {
+  min-width: 0;
+}
+.post-tag {
+  position: relative;
+  display: block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #f5f5f5;
   color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 .profile-sections {
   display: grid;

@@ -2,6 +2,7 @@ import { getPublishedPost } from '../../share/post';
 import PostViews from './PostViews';
 import { parseDatetimeToFormat } from '@shared/shared/utils/dateUtils';
 import Link from 'next/link';
+import PostTags from '@/components/PostTags';
 import ReactMarkdown from 'react-markdown';
 import { remarkPostFormatting } from '@shared/shared/utils/postMarkdown';
 import remarkGfm from 'remark-gfm';
@@ -72,15 +73,7 @@ export default async function BlogDetailPage({ params }: Props) {
             <PostViews key={id} id={id} initialViews={post.views} />
           </div>
 
-          {post.tags && post.tags.length > 0 && (
-            <div className="flex flex-wrap gap-x-3 gap-y-1">
-              {post.tags.map(tag => (
-                <span key={tag} className="text-sm text-gray-500 break-words">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )}
+          <PostTags tags={post.tags} />
         </div>
       </header>
 
