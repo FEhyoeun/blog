@@ -6,6 +6,8 @@
     "build": {
       "dependsOn": ["^build"],
       "env": [
+        "SITE_URL",
+        "VERCEL_PROJECT_PRODUCTION_URL",
         "NEXT_PUBLIC_SUPABASE_URL",
         "NEXT_PUBLIC_SUPABASE_ANON_KEY",
         "VITE_SUPABASE_URL",

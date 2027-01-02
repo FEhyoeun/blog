@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { shareMetadata } from './metadata';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
@@ -15,11 +15,7 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-export const metadata: Metadata = {
-  title: `Hyoeun's Blog`,
-  description:
-    '프론트엔드 개발자 김효은이 개발하며 마주친 문제와 선택의 이유를 기록합니다.',
-};
+export const metadata = shareMetadata();
 
 export default function RootLayout({
   children,

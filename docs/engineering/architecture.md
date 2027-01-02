@@ -99,6 +99,8 @@ Application 수준의 data orchestration과 error handling은 frontend component
   -> 상세 query를 invalidate하고 다시 조회
 ```
 
+공유 미리보기는 별도로 처리한다. `posts/[id]/layout.tsx`의 `generateMetadata`와 `/share/[id]/` 이미지 Route Handler가 서버에서 공개 글만 조회한다. 이때 조회수 RPC는 호출하지 않는다. 본문 문단에서 설명을 추출하고 제목과 태그로 이미지를 만든다. 기본 이미지 `/share/`는 빌드 시 생성한다. 카카오톡에서도 첫 HTML의 head에 메타데이터가 포함되도록 Client 전체의 메타데이터 스트리밍을 비활성화했다.
+
 상세 select는 `id`를 key로 사용하며 `published` status filter를 적용한다. 최종 data 접근 권한은 Supabase RLS가 담당한다.
 
 ### Admin authentication 및 post 관리

@@ -1,6 +1,13 @@
+import { shareMetadata } from '../metadata';
 import Image from 'next/image';
 import { activities } from '@/mock/activity';
 import { ActivitiesCategory } from '@shared/shared/types/activities';
+
+export const metadata = shareMetadata({
+  title: '프로젝트와 활동 | dev.hyoeun',
+  description: '직접 만든 프로젝트와 스터디, 발표, 커뮤니티 활동을 소개합니다.',
+  path: '/activities/',
+});
 
 const groups: {
   category: ActivitiesCategory;

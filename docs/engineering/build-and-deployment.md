@@ -36,6 +36,7 @@ Client build는 `next/font/google`의 Geist font를 다운로드하므로 Google
 ## Environment
 
 - Client: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- Client 공유 URL은 `SITE_URL`에 지정한 공개 HTTPS origin을 우선 사용한다. 미지정 시 `VERCEL_PROJECT_PRODUCTION_URL`을 사용하고 둘 다 없으면 로컬 개발 주소로 설정한다. Vercel 외부 배포 시 `SITE_URL`을 빌드 전에 설정한다.
 - Admin: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
 
 모두 browser에 노출되는 값이다. Service-role key나 server secret을 사용하지 않는다. Hosting environment에 각각 설정하고 변경 시 rebuild한다. Turbo build task는 이 환경변수와 application의 `.env*` 파일을 cache input으로 반영한다. 실제 값은 문서나 Git에 저장하지 않는다.
@@ -77,6 +78,7 @@ Admin의 `vercel.json`에는 `index.html`로의 SPA rewrite를 설정해 `/login
 Hosting 선택 후 Git branch 연결, repository root에서 dependency 설치, application별 build/output 설정과 environment를 구성한다. Release 시 실제 주소에서 다음을 확인한다.
 
 - Public Home, 목록, Post 직접 URL 접근과 새로고침.
+- 홈과 공개 글의 OG 제목·설명 및 이미지 절대 URL을 확인하고 카카오톡 URL 메타정보 관리 도구에서 이전 캐시를 초기화한다.
 - Admin `/login` 직접 접근, 로그인, session 복원과 로그아웃.
 - 작성자의 Draft 저장, 수정, 발행 및 Public 열람.
 - Anonymous 사용자의 Draft 조회와 mutation 차단을 Supabase policy 근거와 함께 확인.

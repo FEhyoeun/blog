@@ -1,3 +1,4 @@
+import { shareMetadata } from '../metadata';
 import Link from 'next/link';
 import ExperienceCard from '@/app/about/components/ExperienceCard';
 import {
@@ -7,6 +8,12 @@ import {
   certifications,
   contact,
 } from '@/mock/about';
+
+export const metadata = shareMetadata({
+  title: 'dev.hyoeun',
+  description: '어떤 문제를 고민하고 어떻게 일하는지 소개합니다.',
+  path: '/about/',
+});
 
 export default function AboutPage() {
   return (
