@@ -1,7 +1,10 @@
 import Link from 'next/link';
-import RecentPosts from '@/components/RecentPosts';
+import RecentPosts, { getRecentPosts } from '@/components/RecentPosts';
 
-export default function Home() {
+export const dynamic = 'force-dynamic';
+
+export default async function Home() {
+  const recent = await getRecentPosts();
   return (
     <div className="page-shell">
       <section className="home-intro" aria-labelledby="home-title">
@@ -26,7 +29,7 @@ export default function Home() {
             전체 글 보기
           </Link>
         </div>
-        <RecentPosts />
+        <RecentPosts result={recent} />
       </section>
     </div>
   );

@@ -1,5 +1,5 @@
 import { shareMetadata } from '../metadata';
-import PostsContent from './components/PostsContent';
+import PostsContent, { getPosts } from './components/PostsContent';
 
 export const metadata = shareMetadata({
   title: '글 | dev.hyoeun',
@@ -13,13 +13,10 @@ interface Props {
 
 export default async function BlogPage({ searchParams }: Props) {
   const params = await searchParams;
-  return (
-    <PostsContent
-      keyword={typeof params.q === 'string' ? params.q.trim() : ''}
-      topic={typeof params.topic === 'string' ? params.topic.trim() : ''}
-      requestedPage={Number(
-        typeof params.page === 'string' ? params.page : '1'
-      )}
-    />
-  );
+  const result = await getPosts({
+    keyword: typeof params.q === 'string' ? params.q.trim() : '',
+    topic: typeof params.topic === 'string' ? params.topic.trim() : '',
+    requestedPage: Number(typeof params.page === 'string' ? params.page : '1'),
+  });
+  return <PostsContent {...result} />;
 }

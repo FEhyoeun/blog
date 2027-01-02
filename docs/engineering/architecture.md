@@ -14,7 +14,7 @@
 관리자 ──────> React/Vite admin ──────> Supabase Auth + table API ──> data store
 ```
 
-따라서 browser와 Supabase 사이의 경계는 이 Repository code의 API boundary이면서 persistence boundary다.
+공개 글은 Next.js 서버가 Supabase에서 읽는다. 조회수 변경과 관리자 작업은 브라우저에서 Supabase에 직접 요청한다.
 
 ## Repository 구조
 
@@ -36,11 +36,11 @@
 - `apps/client/src/app/layout.tsx`
 - `apps/client/src/components/QueryProvider.tsx`
 
-Client 전용 동작이 없는 페이지는 기본적으로 server component로 유지된다. Post 목록 route는 server component에서 URL query를 읽고 client component인 PostsContent로 전달한다. RecentPosts, PostsContent와 post 상세는 `'use client'`를 선언하고 remote state에 TanStack Query를 사용한다. Activities의 펼치기는 native details/summary를 사용한다. 정적 profile 및 activity content는 `apps/client/src/mock/`에 저장한다.
+홈과 글 목록, 상세 페이지는 요청 시 서버에서 공개 글을 읽어 첫 HTML에 제목과 링크 또는 Markdown 본문을 포함한다. 목록 오류 시 RetryPosts가 현재 경로를 새로 요청한다. Activities의 펼치기는 native details/summary를 사용한다. 정적 profile 및 activity content는 `apps/client/src/mock/`에 저장한다.
 
 공개 route는 file-system routing을 사용한다. 주요 route group은 home, about, activities, post 목록, dynamic post 상세 페이지다. 공통 navigation은 `apps/client/src/components/`에 구현되어 있다.
 
-Home의 `RecentPosts` component와 공개 post 목록·상세 페이지는 `apps/client/src/supabase.ts`에서 browser용 Supabase client를 가져온다. 이 component와 페이지들은 `posts` relation을 직접 조회하며, 상세 페이지는 `increment_post_views` RPC도 호출한다. 이 동작 사이에 Next.js Route Handler나 Server Action은 없다.
+공개 글은 서버와 브라우저 모두 `apps/client/src/supabase.ts`의 공개 설정을 사용한다. 상세 페이지와 메타데이터는 React cache로 같은 요청 안에서 getPublishedPost 결과를 공유한다. 브라우저의 PostViews만 TanStack Query mutation으로 조회수를 올린다.
 
 Styling은 Tailwind CSS utility와 `apps/client/src/app/globals.css`의 global stylesheet를 사용한다. Markdown content는 `react-markdown`과 `remark-gfm`으로 rendering한다.
 
@@ -84,11 +84,10 @@ Application 수준의 data orchestration과 error handling은 frontend component
   -> apps/client/src/supabase.ts
   -> packages/shared/src/supabaseClient.ts
   -> Supabase가 posts relation을 조회
-  -> TanStack Query 또는 local search state가 결과를 수신
-  -> 페이지가 post 목록을 rendering
+  -> 서버에서 PostsContent가 글 목록을 HTML로 렌더링
 ```
 
-목록 query는 결과를 `status = published`로 제한하고 생성 시간순으로 정렬하며 range 기반 pagination을 적용한다. 단일 검색어 q는 제목·content의 부분 일치 또는 tags의 정확한 주제명 일치로 조회한다. 기존 topic URL의 tags 정확 일치 조건은 별도로 유지하지만 검색 폼에 독립 주제 입력란은 없다. 검색 조건과 페이지는 URL의 q, topic, page로 유지하며 TanStack Query key에 포함한다. PostgREST OR 식에 넣는 검색 패턴과 배열 literal은 각각 인용·이스케이프한다. Home은 별도 RecentPosts component로 최근 공개 글 최대 5개를 조회한다.
+목록 query는 결과를 `status = published`로 제한하고 생성 시간순으로 정렬하며 range 기반 pagination을 적용한다. 단일 검색어 q는 제목·content의 부분 일치 또는 tags의 정확한 주제명 일치로 조회한다. 기존 topic URL의 tags 정확 일치 조건은 별도로 유지하지만 검색 폼에 독립 주제 입력란은 없다. 검색 조건과 페이지는 URL의 q, topic, page로 유지한다. PostgREST OR 식에 넣는 검색 패턴과 배열 literal은 각각 인용·이스케이프한다. Home은 별도 RecentPosts component로 최근 공개 글 최대 5개를 조회한다.
 
 ### 공개 post 상세
 
@@ -96,9 +95,9 @@ Application 수준의 data orchestration과 error handling은 frontend component
 사용자가 /posts/[id]를 엶
   -> apps/client/src/app/posts/[id]/page.tsx
   -> Supabase가 id로 posts record 하나를 조회
-  -> TanStack Query가 record를 저장하고 rendering
-  -> 페이지가 increment_post_views를 호출
-  -> 상세 query를 invalidate하고 다시 조회
+  -> 서버가 글 본문을 HTML로 렌더링
+  -> 브라우저에서 PostViews가 마운트되면 increment_post_views를 호출
+  -> 해당 공개 글의 views만 다시 조회
 ```
 
 공유 미리보기는 별도로 처리한다. `posts/[id]/layout.tsx`의 `generateMetadata`와 `/share/[id]/` 이미지 Route Handler가 서버에서 공개 글만 조회한다. 이때 조회수 RPC는 호출하지 않는다. 본문 문단에서 설명을 추출하고 제목과 태그로 이미지를 만든다. 기본 이미지 `/share/`는 빌드 시 생성한다. 카카오톡에서도 첫 HTML의 head에 메타데이터가 포함되도록 Client 전체의 메타데이터 스트리밍을 비활성화했다.

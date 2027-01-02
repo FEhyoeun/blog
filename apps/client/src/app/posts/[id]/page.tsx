@@ -1,11 +1,7 @@
-'use client';
-
-import { Post } from '@shared/shared/types/post';
-import getSupabaseClient from '@/supabase';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getPublishedPost } from '../../share/post';
+import PostViews from './PostViews';
 import { parseDatetimeToFormat } from '@shared/shared/utils/dateUtils';
 import Link from 'next/link';
-import React, { useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { remarkPostFormatting } from '@shared/shared/utils/postMarkdown';
 import remarkGfm from 'remark-gfm';
@@ -14,69 +10,13 @@ interface Props {
   params: Promise<{ id: string }>;
 }
 
-export default function BlogDetailPage({ params }: Props) {
-  const { id } = React.use(params);
-  const queryClient = useQueryClient();
-  const incrementedPostId = useRef<string | null>(null);
+export const dynamic = 'force-dynamic';
 
-  const fetchPostDetail = async (): Promise<Post> => {
-    const { data, error } = await getSupabaseClient()
-      .from('posts')
-      .select('*')
-      .eq('id', id)
-      .eq('status', 'published')
-      .single();
+export default async function BlogDetailPage({ params }: Props) {
+  const { id } = await params;
+  const post = await getPublishedPost(id);
 
-    if (error) throw error;
-    return data;
-  };
-
-  const {
-    data: post,
-    isLoading,
-    error,
-  } = useQuery({
-    queryKey: ['post', id],
-    queryFn: fetchPostDetail,
-  });
-
-  const incrementViewsMutation = useMutation({
-    mutationFn: async (postId: string) => {
-      const { error } = await getSupabaseClient().rpc('increment_post_views', {
-        p_post_id: parseInt(postId),
-      });
-
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['post', id] });
-    },
-  });
-
-  useEffect(() => {
-    if (!post || incrementedPostId.current === id) return;
-
-    incrementViewsMutation.mutate(id);
-    incrementedPostId.current = id;
-  }, [id, post, incrementViewsMutation]);
-
-  if (isLoading) {
-    return (
-      <div className="page-shell reading-page">
-        <div className="animate-pulse">
-          <div className="h-8 bg-gray-200 rounded mb-4"></div>
-          <div className="h-4 bg-gray-200 rounded mb-8 w-1/3"></div>
-          <div className="space-y-3">
-            <div className="h-4 bg-gray-200 rounded"></div>
-            <div className="h-4 bg-gray-200 rounded"></div>
-            <div className="h-4 bg-gray-200 rounded w-2/3"></div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
+  if (!post) {
     return (
       <div className="page-shell reading-page">
         <div className="text-center">
@@ -93,8 +33,6 @@ export default function BlogDetailPage({ params }: Props) {
       </div>
     );
   }
-
-  if (!post) return null;
 
   return (
     <article className="page-shell reading-page">
@@ -131,7 +69,7 @@ export default function BlogDetailPage({ params }: Props) {
               {parseDatetimeToFormat(post.updated_at || post.created_at)}
             </time>
             <span className="mx-2">•</span>
-            <span>조회수 {post.views.toLocaleString()}</span>
+            <PostViews key={id} id={id} initialViews={post.views} />
           </div>
 
           {post.tags && post.tags.length > 0 && (

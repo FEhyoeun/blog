@@ -1,13 +1,11 @@
-'use client';
-
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
+import RetryPosts from '@/components/RetryPosts';
 import getSupabaseClient from '@/supabase';
 import PostList from '@/components/PostList';
 
 const PAGE_SIZE = 10;
 
-export default function PostsContent({
+export async function getPosts({
   keyword,
   topic,
   requestedPage,
@@ -23,35 +21,51 @@ export default function PostsContent({
       ? requestedPage
       : 1;
 
-  const { data, isPending, isError, refetch } = useQuery({
-    queryKey: ['posts', keyword, topic, page],
-    queryFn: async () => {
-      let query = getSupabaseClient()
-        .from('posts')
-        .select('id, title, created_at, tags', { count: 'exact' })
-        .eq('status', 'published');
-      if (keyword) {
-        // Quote filter values so punctuation cannot alter the OR expression.
-        const escaped = keyword.replace(
-          /[\\%_]/g,
-          character => `\\${character}`
-        );
-        const pattern = JSON.stringify(`%${escaped}%`);
-        const tagValue = `{"${keyword.replace(/[\\"]/g, character => `\\${character}`)}"}`;
-        query = query.or(
-          `title.ilike.${pattern},content.ilike.${pattern},tags.cs.${JSON.stringify(tagValue)}`
-        );
-      }
-      if (topic) query = query.contains('tags', [topic]);
-      const { data, count, error } = await query
-        .order('created_at', { ascending: false })
-        .order('id', { ascending: false })
-        .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
-      if (error) throw error;
-      return { posts: data || [], count: count || 0 };
-    },
-  });
+  function publishedPosts(head = false) {
+    let query = getSupabaseClient()
+      .from('posts')
+      .select('id, title, created_at, tags', { count: 'exact', head })
+      .eq('status', 'published');
+    if (keyword) {
+      // Quote filter values so punctuation cannot alter the OR expression.
+      const escaped = keyword.replace(/[\\%_]/g, character => `\\${character}`);
+      const pattern = JSON.stringify(`%${escaped}%`);
+      const tagValue = `{"${keyword.replace(/[\\"]/g, character => `\\${character}`)}"}`;
+      query = query.or(
+        `title.ilike.${pattern},content.ilike.${pattern},tags.cs.${JSON.stringify(tagValue)}`
+      );
+    }
+    if (topic) query = query.contains('tags', [topic]);
+    return query;
+  }
 
+  const { data, count, error, status } = await publishedPosts()
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  // PostgREST returns 416 without a count for offsets beyond the last row.
+  if (page > 1 && status === 416) {
+    const totals = await publishedPosts(true);
+    return {
+      keyword,
+      topic,
+      page,
+      data: [],
+      count: totals.count,
+      error: totals.error,
+    };
+  }
+  return { keyword, topic, page, data, count, error };
+}
+
+export default function PostsContent({
+  keyword,
+  topic,
+  page,
+  data,
+  count,
+  error,
+}: Awaited<ReturnType<typeof getPosts>>) {
   const pageHref = (nextPage: number) => {
     const next = new URLSearchParams();
     if (keyword) next.set('q', keyword);
@@ -59,7 +73,7 @@ export default function PostsContent({
     if (nextPage > 1) next.set('page', String(nextPage));
     return `/posts${next.size ? `?${next}` : ''}`;
   };
-  const totalPages = Math.ceil((data?.count || 0) / PAGE_SIZE);
+  const totalPages = Math.ceil((count || 0) / PAGE_SIZE);
   const start = Math.max(1, Math.min(page - 2, totalPages - 4));
   const pages = Array.from(
     { length: Math.max(0, Math.min(5, totalPages - start + 1)) },
@@ -93,24 +107,18 @@ export default function PostsContent({
           검색 조건 지우기
         </Link>
       )}
-      {isPending ? (
-        <p className="content-state" role="status">
-          글을 불러오고 있습니다.
-        </p>
-      ) : isError ? (
+      {error || !data ? (
         <div className="content-state" role="alert">
           <p>글을 불러오지 못했습니다.</p>
-          <button className="text-link mt-3" onClick={() => refetch()}>
-            글 다시 불러오기
-          </button>
+          <RetryPosts label="글 다시 불러오기" />
         </div>
       ) : (
         <>
           <p className="text-sm text-gray-500 mb-3" role="status">
-            {data.count}개의 글{topic && ` · 주제: ${topic}`}
+            {count}개의 글{topic && ` · 주제: ${topic}`}
           </p>
-          {data.posts.length ? (
-            <PostList posts={data.posts} />
+          {data.length ? (
+            <PostList posts={data} />
           ) : (
             <div className="content-state">
               <p>
