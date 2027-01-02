@@ -10,6 +10,19 @@ import { Post } from "@shared/shared/types/post";
 import { useAuth } from "@shared/admin-auth/src/AuthContext";
 import { parseDatetimeToFormat } from "@shared/shared/utils/dateUtils";
 
+import { remarkPostFormatting } from "@shared/shared/utils/postMarkdown";
+import { postCommands } from "./postCommands";
+
+function renderPreview(content: string) {
+  return (
+    <div className="markdown-content">
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkPostFormatting]}>
+        {content || "*미리보기가 여기에 표시됩니다*"}
+      </ReactMarkdown>
+    </div>
+  );
+}
+
 function PostManagement() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(false);
@@ -263,6 +276,17 @@ function PostManagement() {
 
                   setNewPost({ ...newPost, content: cleanValue });
                 }}
+                textareaProps={{
+                  onKeyDownCapture(event) {
+                    if (event.key !== "Enter" || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+                    const { value, selectionStart } = event.currentTarget;
+                    const line = value.slice(0, selectionStart).split("\n").pop() ?? "";
+                    // Keep the browser newline, bypass the editor's automatic bullet.
+                    if (/^[-*]\s/.test(line)) event.stopPropagation();
+                  },
+                }}
+                commands={postCommands}
+                components={{ preview: renderPreview }}
                 preview="edit"
                 height={400}
                 data-color-mode="light"
@@ -273,11 +297,7 @@ function PostManagement() {
                 미리보기
               </label>
               <div className="border border-gray-300 rounded-md p-4 h-96 overflow-y-auto bg-gray-50">
-                <div className="prose prose-sm max-w-none markdown-content">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                    {newPost.content || "*미리보기가 여기에 표시됩니다*"}
-                  </ReactMarkdown>
-                </div>
+                {renderPreview(newPost.content ?? "")}
               </div>
             </div>
           </div>

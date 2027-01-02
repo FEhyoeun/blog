@@ -7,6 +7,7 @@ import { parseDatetimeToFormat } from '@shared/shared/utils/dateUtils';
 import Link from 'next/link';
 import React, { useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
+import { remarkPostFormatting } from '@shared/shared/utils/postMarkdown';
 import remarkGfm from 'remark-gfm';
 
 interface Props {
@@ -147,7 +148,7 @@ export default function BlogDetailPage({ params }: Props) {
 
       {/* 포스트 내용 */}
       <div className="prose prose-lg max-w-none markdown-content">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+        <ReactMarkdown remarkPlugins={[remarkGfm, remarkPostFormatting]}>
           {post.content}
         </ReactMarkdown>
       </div>

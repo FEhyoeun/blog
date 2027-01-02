@@ -44,6 +44,8 @@ Home의 `RecentPosts` component와 공개 post 목록·상세 페이지는 `apps
 
 Styling은 Tailwind CSS utility와 `apps/client/src/app/globals.css`의 global stylesheet를 사용한다. Markdown content는 `react-markdown`과 `remark-gfm`으로 rendering한다.
 
+Admin 미리보기와 공개 글 상세는 `packages/shared/utils/postMarkdown.ts`의 표시 규칙을 공유한다. 일반 본문에서는 줄바꿈과 문단 사이의 빈 줄 수를 유지한다. 글머리 기호 목록 바로 다음 줄에 들여쓰기 없이 일반 문장을 쓰면 목록 밖에서 시작한다. 이 규칙은 기존 글에도 적용된다. Admin은 10~64px 사이의 정수 크기를 `[내용](size:24px)` 형식으로 저장한다. 이전 `[내용](size:large)` 표기는 1.5배 크기로 표시한다. 다른 Markdown 뷰어에서는 링크로 해석될 수 있다.
+
 ### Admin client
 
 `apps/admin`은 React 18과 Vite를 사용한다. `apps/admin/src/main.tsx`가 application을 mount하고, `apps/admin/src/App.tsx`는 다음 항목을 구성한다.

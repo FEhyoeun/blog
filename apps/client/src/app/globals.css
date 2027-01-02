@@ -531,3 +531,18 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+.markdown-content > p + :is(ul, ol),
+.markdown-content > :is(ul, ol) + p,
+.markdown-content > :is(ul, ol) > li:first-child,
+.markdown-content > .post-blank-lines,
+.markdown-content > .post-blank-lines + * {
+  margin-top: 0;
+}
+
+.markdown-content > p:has(+ :is(ul, ol)),
+.markdown-content > :is(ul, ol):has(+ p),
+.markdown-content > :is(ul, ol) > li:last-child,
+.markdown-content > :has(+ .post-blank-lines) {
+  margin-bottom: 0;
+}
